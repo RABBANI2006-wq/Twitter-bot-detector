@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+
+  ml:
+    build:
+      context: .
+      dockerfile: ml-service/Dockerfile
+    environment:
+      PORT: 8000
+
+  server:
+    build: ./server
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/botdetector
+      ML_URL: http://ml:8000
+      CLIENT_ORIGIN: http://localhost:5173
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on: [mongo, ml]
+    ports: ["5000:5000"]
+
+  client:
+    build: ./client
+    ports: ["5173:5173"]
+    depends_on: [server]
+
+volumes:
+  mongo-data:
